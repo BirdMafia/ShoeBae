@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Edit {{ item.name }}{% else %}Add a pair{% endif %}{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>{% if item %}Edit pair{% else %}Add a pair{% endif %}</h1>
+{% if not item %}<div class="actions">{% if quick %}<a href="{% url 'tracker:item_new' %}">Full form</a>{% else %}<a href="?quick=1">Quick add</a>{% endif %} <a class="btn" href="{% url 'tracker:scan' %}">Scan box</a></div>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" class="form card" {% if not item %}data-offline-queue="item"{% endif %}>
+  {% csrf_token %}
+  {% if quick %}<input type="hidden" name="quick" value="1">{% endif %}
+  {{ form.as_div }}
+  <div class="actions">
+    <button class="btn primary">Save</button>
+    {% if not item %}<button class="btn" name="add_another" value="1">Save and add another</button>{% endif %}
+    <a class="btn ghost" href="{% if item %}{% url 'tracker:item' item.pk %}{% else %}{% url 'tracker:items' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

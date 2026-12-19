@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Tax summary {{ t.year }}{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Tax summary {{ t.year }}</h1>
+<div class="actions"><form method="get" action="{% url 'tracker:taxes' %}" class="inline" data-year-nav>
+<select aria-label="Year" data-goto="{% url 'tracker:taxes' %}">{% for y in years %}<option value="{{ y }}" {% if y == t.year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+<a class="btn primary" href="{% url 'tracker:taxes_year' t.year %}?format=csv">Download CSV</a></div></div>
+<div class="banner info">These are totals to hand to your tax preparer or software, laid out like the US Schedule C. It's an estimate, not tax advice.</div>
+{% if t.missing_cost %}<div class="banner warn">{{ t.missing_cost }} sale{{ t.missing_cost|pluralize }} this year {{ t.missing_cost|pluralize:"has,have" }} no purchase price, so cost of goods sold is too low. <a href="{% url 'tracker:items' %}?status=all&needs_cost=1">Fix them</a>.</div>{% endif %}
+<div class="grid2">
+<section class="card"><h2>Income and cost of goods</h2>
+<table class="table compact">
+  <tr><td>Gross receipts ({{ t.sales_count }} sales, price + shipping charged)</td><td class="num">{{ t.gross_receipts|usd }}</td></tr>
+  <tr><td>Beginning inventory (line 35)</td><td class="num">{{ t.beginning_inventory|usd }}</td></tr>
+  <tr><td>Purchases (line 36)</td><td class="num">{{ t.purchases|usd }}</td></tr>
+  <tr><td>Ending inventory (line 41)</td><td class="num">−{{ t.ending_inventory|usd }}</td></tr>
+  <tr class="sum"><td>Cost of goods sold (line 42)</td><td class="num">{{ t.cogs|usd }}</td></tr>
+  <tr class="sum"><td>Gross profit</td><td class="num">{{ t.gross_profit|usd }}</td></tr>
+</table></section>
+<section class="card"><h2>Expenses</h2>
+<table class="table compact">
+  <tr><td>Marketplace fees and commissions</td><td class="num">{{ t.fees|usd }}</td></tr>
+  <tr><td>Shipping labels and per-sale costs</td><td class="num">{{ t.shipping|usd }}</td></tr>
+  {% for label, amount in t.expenses_by_category %}<tr><td>{{ label }}</td><td class="num">{{ amount|usd }}</td></tr>{% endfor %}
+  {% if t.miles %}<tr><td class="muted">Business miles logged</td><td class="num muted">{{ t.miles }}</td></tr>{% endif %}
+  <tr class="sum"><td>Net profit (estimate)</td><td class="num {{ t.net_profit|pos_neg }}">{{ t.net_profit|usd }}</td></tr>
+</table></section>
+</div>
+<section class="card"><h2>Check against your 1099-K forms</h2>
+<p class="muted">Marketplaces report the gross amount they paid out to you, usually including shipping and tax the buyer paid. Compare these totals with each form.</p>
+{% if t.gross_by_marketplace %}<table class="table compact">{% for label, amount in t.gross_by_marketplace %}<tr><td>{{ label }}</td><td class="num">{{ amount|usd }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">No sales this year.</p>{% endif %}
+</section>
+{% endblock %}

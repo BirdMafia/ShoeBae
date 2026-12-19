@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}New lot{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>New lot</h1></div>
+<form method="post" class="form card">{% csrf_token %}{{ form.as_div }}<div class="actions"><button class="btn primary">Create lot</button><a class="btn ghost" href="{% url 'tracker:lots' %}">Cancel</a></div></form>
+{% endblock %}

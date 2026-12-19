@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sneaker fee calculator: StockX vs GOAT vs eBay{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Fee calculator</h1></div>
+<p class="muted">What you'd get for the same pair on each marketplace, after seller fees. Rules checked {{ version }}.</p>
+<div class="grid2">
+<form method="get" class="form card" hx-get="{% url 'tracker:calculator' %}" hx-trigger="input delay:250ms, change" hx-target="#calc" hx-push-url="true">
+  {{ form.as_div }}<noscript><button class="btn primary">Compare</button></noscript>
+</form>
+<section class="card" id="calc">{% include "tracker/_calc_results.html" %}</section>
+</div>
+{% endblock %}

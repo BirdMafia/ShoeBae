@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Security{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Security</h1></div>
+<div class="grid2">
+<section class="card"><h2>Two-factor login</h2>
+{% if device %}<p><span class="tag s-in_stock">On</span> Signing in needs a code from your authenticator app.</p><a class="btn" href="{% url 'accounts:twofa_disable' %}">Turn off</a>
+{% else %}<p>Add a second step to sign-in with an authenticator app (Google Authenticator, 1Password, Authy...). Strongly recommended.</p><a class="btn primary" href="{% url 'accounts:twofa_setup' %}">Turn on</a>{% endif %}
+</section>
+{% if pw_form %}<form method="post" class="form card">{% csrf_token %}<h2>Change password</h2>{{ pw_form.as_div }}<button class="btn">Change password</button></form>{% endif %}
+</div>
+<section class="card"><h2>Recent activity</h2>
+{% if events %}<table class="table compact"><tbody>{% for e in events %}<tr><td>{{ e.at|date:"M j, g:i a" }}</td><td>{{ e.action }}</td><td class="muted">{{ e.detail }}</td><td class="muted hide-sm">{{ e.ip|default:"" }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">Nothing yet.</p>{% endif %}</section>
+<section class="card danger-zone"><h2>Delete account</h2><p>Deletes everything, permanently. <a href="{% url 'tracker:export' %}">Export first</a> if you want a copy.</p><a class="btn danger" href="{% url 'accounts:delete' %}">Delete my account</a></section>
+{% endblock %}

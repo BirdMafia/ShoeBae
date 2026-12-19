@@ -1,0 +1,29 @@
+[project]
+name = "shoebae"
+version = "0.1.0"
+description = "Profit tracker for sneaker and resale flippers: inventory, listings, sales and exact marketplace fees."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "Django>=6.1,<6.2",
+  "argon2-cffi>=25.1",
+  "django-otp>=1.8",
+  "qrcode>=8.0",
+  "whitenoise>=6.9",
+  "dj-database-url>=3.0",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+server = ["gunicorn>=23"]
+dev = ["pytest>=8", "pytest-django>=4.9"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools]
+packages = []

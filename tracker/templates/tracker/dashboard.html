@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load shoebae humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>Dashboard</h1>
+  <form method="get" class="inline">
+    <label class="sr" for="period">Period</label>
+    <select id="period" name="period" data-autosubmit>
+      <option value="30d" {% if period == "30d" %}selected{% endif %}>Last 30 days</option>
+      <option value="90d" {% if period == "90d" %}selected{% endif %}>Last 90 days</option>
+      <option value="year" {% if period == "year" %}selected{% endif %}>This year</option>
+      {% for y in years %}<option value="{{ y }}" {% if period == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>{% endfor %}
+      <option value="all" {% if period == "all" %}selected{% endif %}>All time</option>
+    </select>
+  </form>
+</div>
+
+{% if d.needs_cost %}<div class="banner warn"><a href="{% url 'tracker:items' %}?status=all&needs_cost=1">{{ d.needs_cost }} pair{{ d.needs_cost|pluralize }} need{{ d.needs_cost|pluralize:"s," }} a purchase price</a> so profit is right.</div>{% endif %}
+
+<section class="kpis">
+  <div class="kpi"><span>Net profit</span><strong class="{{ d.net_profit|pos_neg }}">{{ d.net_profit|usd:0 }}</strong><small>after fees, costs and expenses</small></div>
+  <div class="kpi"><span>Sales</span><strong>{{ d.sales_count }}</strong><small>{{ d.revenue|usd:0 }} gross</small></div>
+  <div class="kpi"><span>Fees paid</span><strong>{{ d.fees|usd:0 }}</strong><small>{% if d.revenue %}{% widthratio d.fees d.revenue 100 %}% of gross{% else %}&nbsp;{% endif %}</small></div>
+  <div class="kpi"><span>In stock</span><strong>{{ d.in_stock_count }}</strong><small>{{ d.in_stock_cost|usd:0 }} cost · {{ d.in_stock_market|usd:0 }} est.</small></div>
+  <div class="kpi"><span>Days to sell</span><strong>{{ d.avg_days_to_sell|default:"—" }}</strong><small>average</small></div>
+  <div class="kpi"><span>Sell-through</span><strong>{% if d.sell_through is not None %}{{ d.sell_through }}%{% else %}—{% endif %}</strong><small>sold ÷ (sold + in stock)</small></div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Profit by month</h2>
+    {% if d.monthly %}
+    <ul class="bars">{% for m in d.monthly %}
+      <li><span class="lbl">{{ m.label }}</span><span class="bar"><i class="w{{ m.bar|stringformat:'d' }}"></i></span><span class="val {{ m.profit|pos_neg }}">{{ m.profit|usd:0 }}</span></li>
+    {% endfor %}</ul>
+    {% else %}<p class="muted">No sales in this period yet.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>By marketplace</h2>
+    {% if d.by_marketplace %}
+    <table class="table compact"><thead><tr><th>Where</th><th class="num">Sold</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead>
+    <tbody>{% for g in d.by_marketplace %}<tr><td>{{ g.label }}</td><td class="num">{{ g.count }}</td><td class="num {{ g.profit|pos_neg }}">{{ g.profit|usd:0 }}</td><td class="num">{{ g.margin|default:"—" }}{% if g.margin is not None %}%{% endif %}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Nothing yet.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Inventory age</h2>
+    <ul class="aging">{% for label, n in d.aging.items %}<li><strong>{{ n }}</strong><span>{{ label }}</span></li>{% endfor %}</ul>
+    {% if d.stale %}<h3>Sitting longest</h3><ul class="plain">{% for i in d.stale %}<li><a href="{% url 'tracker:item' i.pk %}">{{ i }}</a> <span class="muted">· {{ i.days_held }} days · {{ i.cost_basis|usd }}</span></li>{% endfor %}</ul>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Top brands</h2>
+    {% if d.by_brand %}
+    <table class="table compact"><tbody>{% for g in d.by_brand %}<tr><td>{{ g.label }}</td><td class="num">{{ g.count }} sold</td><td class="num {{ g.profit|pos_neg }}">{{ g.profit|usd:0 }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Nothing yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="cardhead"><h2>Recent sales</h2><a href="{% url 'tracker:sales' %}">All sales</a></div>
+  {% include "tracker/_sale_rows.html" with sales=recent_sales %}
+  {% if not recent_sales %}<p class="muted">No sales yet. <a href="{% url 'tracker:item_new' %}">Add a pair</a> or <a href="{% url 'tracker:import' %}">import a sales report</a>.</p>{% endif %}
+</section>
+<p class="muted small">Expenses this period: {{ d.expenses|usd }} · Gross profit before expenses: {{ d.gross_profit|usd }}</p>
+{% endblock %}

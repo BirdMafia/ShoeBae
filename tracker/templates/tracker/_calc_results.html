@@ -1,0 +1,11 @@
+{% load shoebae %}{% if results %}
+<table class="table">
+  <thead><tr><th>Marketplace</th><th class="num">Fees</th><th class="num">You get</th>{% if cost is not None %}<th class="num">Profit</th>{% endif %}</tr></thead>
+  <tbody>{% for r in results %}<tr>
+    <td><details><summary>{{ r.marketplace|title }}</summary><ul class="plain small muted">{% for l in r.lines %}<li>{{ l.label }}: {{ l.amount|usd }}</li>{% endfor %}</ul></details></td>
+    <td class="num">{{ r.total|usd }}</td><td class="num"><strong>{{ r.payout|usd }}</strong></td>
+    {% if cost is not None %}<td class="num {{ r.profit|pos_neg }}">{{ r.profit|usd }}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table>
+<p class="muted small">Doesn't include your own shipping label cost. GOAT assumes rating 90+, prepaid label and cash-out; eBay uses the athletic-shoe rates.</p>
+{% else %}<p class="muted">Enter a price to compare.</p>{% endif %}

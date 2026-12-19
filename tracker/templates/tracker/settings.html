@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Settings</h1><a class="btn" href="{% url 'accounts:security' %}">Security</a></div>
+<div class="grid2">
+<form method="post" class="form card">{% csrf_token %}<h2>Fees and defaults</h2>{{ form.as_div }}<button class="btn primary">Save</button></form>
+<section class="card"><h2>Fee rules (checked {{ version }})</h2>
+<ul class="plain spaced">{% for r in rules %}<li><strong>{{ r.label }}</strong><br><span class="muted small">{{ r.summary }}{% if r.source %} <a href="{{ r.source }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}</span></li>{% endfor %}</ul>
+<p class="muted small">Marketplaces change fees. If yours differ, type the actual fees on a sale and ShoeBae uses those.</p></section>
+</div>
+{% endblock %}
