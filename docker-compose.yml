@@ -1,0 +1,18 @@
+# Self-host ShoeBae: `docker compose up -d`, then open http://localhost:8000
+services:
+  shoebae:
+    build: .
+    image: shoebae:latest
+    ports: ["8000:8000"]
+    volumes: ["shoebae-data:/data"]
+    environment:
+      SHOEBAE_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      SHOEBAE_OPEN_SIGNUP: "1"   # set to 0 after creating your account for a private install
+      SHOEBAE_DEMO: "0"
+      # Behind an HTTPS reverse proxy (Caddy, Cloudflare Tunnel, Tailscale Serve), also set:
+      # SHOEBAE_HTTPS: "1"
+      # SHOEBAE_BEHIND_PROXY: "1"
+      # SHOEBAE_CSRF_TRUSTED_ORIGINS: "https://shoebae.example.com"
+    restart: unless-stopped
+volumes:
+  shoebae-data:

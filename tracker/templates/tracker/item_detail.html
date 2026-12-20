@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div><h1>{{ item.name }}</h1><p class="muted">{{ item.style_code }}{% if item.colorway %} · {{ item.colorway }}{% endif %} · Size {{ item.size_display|default:"—" }} · <span class="tag s-{{ item.status }}">{{ item.get_status_display }}</span></p></div>
+  <div class="actions">
+    {% if not sale and item.is_open %}<a class="btn primary" href="{% url 'tracker:sell' item.pk %}">Sell</a>{% endif %}
+    <a class="btn" href="{% url 'tracker:item_edit' item.pk %}">Edit</a>
+  </div>
+</div>
+{% if item.needs_cost %}<div class="banner warn">This pair has no purchase price yet. <a href="{% url 'tracker:item_edit' item.pk %}">Add it</a> so profit is right.</div>{% endif %}
+
+<div class="grid2">
+  <section class="card">
+    {% if item.photo %}<img class="photo" src="{% url 'tracker:item_file' item.pk 'photo' %}" alt="Photo of {{ item.name }}">{% endif %}
+    <dl class="facts">
+      <dt>Brand</dt><dd>{{ item.brand|default:"—" }}</dd>
+      <dt>Condition</dt><dd>{{ item.get_condition_display }} · {{ item.get_box_display }}</dd>
+      <dt>Bought</dt><dd>{{ item.bought_on }} from {{ item.source|default:"—" }}{% if item.lot %} (lot <a href="{% url 'tracker:lot' item.lot.pk %}">{{ item.lot }}</a>){% endif %}</dd>
+      <dt>Cost</dt><dd>{{ item.purchase_price|usd }}{% if item.purchase_tax %} + {{ item.purchase_tax|usd }} tax{% endif %}{% if item.purchase_shipping %} + {{ item.purchase_shipping|usd }} shipping{% endif %} = <strong>{{ item.cost_basis|usd }}</strong></dd>
+      <dt>Your estimate</dt><dd>{{ item.market_value|usd }}</dd>
+      <dt>Held</dt><dd>{{ item.days_held }} days</dd>
+      {% if item.upc %}<dt>UPC</dt><dd>{{ item.upc }}</dd>{% endif %}
+      {% if item.receipt %}<dt>Receipt</dt><dd><a href="{% url 'tracker:item_file' item.pk 'receipt' %}" target="_blank" rel="noopener">View receipt</a></dd>{% endif %}
+    </dl>
+    {% if item.notes %}<p class="notes">{{ item.notes|linebreaksbr }}</p>{% endif %}
+  </section>
+
+  {% if sale %}
+  <section class="card">
+    <div class="cardhead"><h2>Sold on {{ sale.get_marketplace_display }}</h2><a href="{% url 'tracker:sale_edit' sale.pk %}">Edit sale</a></div>
+    <table class="table compact">
+      <tr><td>Sale price</td><td class="num">{{ sale.price|usd }}</td></tr>
+      {% if sale.shipping_charged %}<tr><td>Shipping the buyer paid</td><td class="num">{{ sale.shipping_charged|usd }}</td></tr>{% endif %}
+      {% if sale.fee_override is not None %}<tr><td>Fees (actual)</td><td class="num">−{{ sale.fees_total|usd }}</td></tr>
+      {% else %}{% for line in sale.fee_breakdown.lines %}<tr><td>{{ line.label }}</td><td class="num">−{{ line.amount|usd }}</td></tr>{% endfor %}{% endif %}
+      <tr class="sum"><td>Payout</td><td class="num">{{ sale.payout|usd }}</td></tr>
+      <tr><td>Cost of the pair</td><td class="num">−{{ item.cost_basis|usd }}</td></tr>
+      {% if sale.shipping_cost %}<tr><td>Your shipping label</td><td class="num">−{{ sale.shipping_cost|usd }}</td></tr>{% endif %}
+      {% if sale.other_costs %}<tr><td>Other costs</td><td class="num">−{{ sale.other_costs|usd }}</td></tr>{% endif %}
+      <tr class="sum"><td>Profit{% if sale.roi is not None %} ({{ sale.roi }}% ROI){% endif %}</td><td class="num {{ sale.profit|pos_neg }}">{{ sale.profit|usd }}</td></tr>
+    </table>
+    <p class="muted small">{{ sale.sold_on }}{% if sale.order_id %} · Order {{ sale.order_id }}{% endif %} · fee rules {{ sale.fee_breakdown.rules_version }}</p>
+    <form method="post" action="{% url 'tracker:sale_delete' sale.pk %}" data-confirm="Remove this sale and put the pair back in stock?">{% csrf_token %}<button class="btn ghost danger small">Undo sale</button></form>
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>Listings</h2>
+    {% if listings %}
+    <table class="table compact"><thead><tr><th>Where</th><th class="num">Price</th><th class="num">Est. payout</th><th class="num">Est. profit</th><th></th></tr></thead>
+    <tbody>{% for l in listings %}<tr class="{% if not l.active %}ended{% endif %}">
+      <td>{% if l.url %}<a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.get_marketplace_display }}</a>{% else %}{{ l.get_marketplace_display }}{% endif %}{% if not l.active %} <span class="muted">(ended)</span>{% endif %}</td>
+      <td class="num">{{ l.price|usd }}</td><td class="num">{{ l.est_payout|usd }}</td><td class="num {{ l.est_profit|pos_neg }}">{{ l.est_profit|usd }}</td>
+      <td>{% if l.active %}<form method="post" action="{% url 'tracker:listing_end' l.pk %}">{% csrf_token %}<button class="linkish small">End</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Not listed anywhere yet.</p>{% endif %}
+    <details {% if not listings %}open{% endif %}><summary>Add a listing</summary>
+      <form method="post" action="{% url 'tracker:listing_add' item.pk %}" class="form tight">{% csrf_token %}{{ listing_form.as_div }}<button class="btn">Add listing</button></form>
+    </details>
+  </section>
+  {% endif %}
+</div>
+<form method="post" action="{% url 'tracker:item_delete' item.pk %}" class="right" data-confirm="Delete this pair and its sale, listings, photo and receipt?">{% csrf_token %}<button class="btn ghost danger small">Delete pair</button></form>
+{% endblock %}

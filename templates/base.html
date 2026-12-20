@@ -1,0 +1,68 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+  <meta name="description" content="Track every pair you flip: what you paid, where it's listed, what it sold for, and your real profit after fees.">
+  <title>{% block title %}ShoeBae{% endblock %} · ShoeBae</title>
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="icon" href="{% static 'tracker/icons/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'tracker/icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}">
+  <script src="{% static 'tracker/htmx.min.js' %}" defer></script>
+  <script src="{% static 'tracker/app.js' %}" defer></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<header class="topbar">
+  <a class="brand" href="{% if user.is_authenticated %}{% url 'tracker:dashboard' %}{% else %}{% url 'tracker:home' %}{% endif %}">
+    <img src="{% static 'tracker/icons/icon.svg' %}" alt="" width="28" height="28"> ShoeBae
+  </a>
+  {% if user.is_authenticated %}
+  <nav class="mainnav" aria-label="Main">
+    {% url 'tracker:dashboard' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Dashboard</a>
+    {% url 'tracker:items' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Pairs</a>
+    {% url 'tracker:sales' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Sales</a>
+    {% url 'tracker:expenses' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Expenses</a>
+    {% url 'tracker:taxes' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Taxes</a>
+    {% url 'tracker:calculator' as u %}<a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Fees</a>
+  </nav>
+  <details class="usermenu">
+    <summary aria-label="Account menu">{{ user.username|slice:":1"|upper }}</summary>
+    <div class="menu">
+      <a href="{% url 'tracker:lots' %}">Lots</a>
+      <a href="{% url 'tracker:import' %}">Import CSV</a>
+      <a href="{% url 'tracker:export' %}">Export</a>
+      <a href="{% url 'tracker:settings' %}">Settings</a>
+      <a href="{% url 'accounts:security' %}">Security</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkish">Sign out</button></form>
+    </div>
+  </details>
+  {% else %}
+  <nav class="mainnav" aria-label="Main">
+    <a href="{% url 'tracker:calculator' %}">Fee calculator</a>
+    <a href="{% url 'accounts:login' %}">Sign in</a>
+  </nav>
+  {% endif %}
+</header>
+
+<main id="main">
+  <div id="offline-banner" class="banner warn" hidden>You're offline. New pairs are saved on this device and sent when you reconnect.</div>
+  <div id="queue-banner" class="banner info" hidden></div>
+  {% for m in messages %}<div class="banner {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if user.is_authenticated %}
+<nav class="tabbar" aria-label="Quick">
+  <a href="{% url 'tracker:dashboard' %}">Home</a>
+  <a href="{% url 'tracker:items' %}">Pairs</a>
+  <a class="add" href="{% url 'tracker:item_new' %}?quick=1" aria-label="Add a pair">+</a>
+  <a href="{% url 'tracker:scan' %}">Scan</a>
+  <a href="{% url 'tracker:sales' %}">Sales</a>
+</nav>
+{% endif %}
+<footer class="foot">ShoeBae {{ APP_VERSION }} · <a href="https://github.com/BirdMafia/ShoeBae">Open source (MIT)</a> · Not tax advice.</footer>
+</body>
+</html>

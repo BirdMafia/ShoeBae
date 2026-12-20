@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Export{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Export your data</h1></div>
+<section class="card"><p>Your data is yours. Download it any time as CSV (opens in Excel, Google Sheets or Numbers).</p>
+<ul class="plain spaced">
+  <li><a class="btn primary" href="{% url 'tracker:export_what' 'all' %}">Everything (.zip)</a> <span class="muted">pairs, sales, expenses and a tax summary per year</span></li>
+  <li><a class="btn" href="{% url 'tracker:export_what' 'items' %}">Pairs</a> <a class="btn" href="{% url 'tracker:export_what' 'sales' %}">Sales</a> <a class="btn" href="{% url 'tracker:export_what' 'expenses' %}">Expenses</a></li>
+</ul></section>
+{% endblock %}

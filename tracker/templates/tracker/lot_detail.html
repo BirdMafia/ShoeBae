@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}{{ lot.name }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ lot.name }}</h1><p class="muted">{{ lot.bought_on }} · {{ lot.source|default:"—" }} · {{ lot.total_cost|usd }} total · {{ allocated|usd }} assigned to pairs</p></div>
+<div class="actions"><a class="btn" href="{% url 'tracker:item_new' %}?lot={{ lot.pk }}">Add a pair to this lot</a>
+<form method="post" action="{% url 'tracker:lot_split' lot.pk %}" data-confirm="Set every pair's purchase price to an equal share of {{ lot.total_cost }}?">{% csrf_token %}<button class="btn primary" {% if not items %}disabled{% endif %}>Split cost evenly</button></form></div></div>
+<section class="card">{% if items %}
+<table class="table"><thead><tr><th>Pair</th><th>Size</th><th>Status</th><th class="num">Cost</th><th class="num">Profit</th></tr></thead>
+<tbody>{% for i in items %}<tr><td><a href="{% url 'tracker:item' i.pk %}">{{ i.name }}</a></td><td>{{ i.size_display }}</td><td>{{ i.get_status_display }}</td><td class="num">{{ i.purchase_price|usd }}</td><td class="num">{% if i.status == "sold" %}<span class="{{ i.sale.profit|pos_neg }}">{{ i.sale.profit|usd }}</span>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">No pairs in this lot yet.</p>{% endif %}</section>
+<details class="card"><summary>Edit lot</summary><form method="post" class="form">{% csrf_token %}{{ form.as_div }}<button class="btn">Save</button></form></details>
+{% endblock %}

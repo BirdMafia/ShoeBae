@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Turn on two-factor login{% endblock %}
+{% block content %}
+<div class="narrow"><h1>Turn on two-factor login</h1>
+<ol><li>Scan this code with your authenticator app.</li><li>Type the 6-digit code it shows.</li></ol>
+<img class="qr" src="data:image/svg+xml;base64,{{ qr }}" alt="QR code for your authenticator app" width="220" height="220">
+<p class="muted small">Can't scan? Enter this key: <code>{{ secret }}</code></p>
+<form method="post" class="form card">{% csrf_token %}{{ form.as_div }}<button class="btn primary">Turn on</button></form></div>
+{% endblock %}

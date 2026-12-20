@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Sales</h1><div class="actions"><a class="btn" href="{% url 'tracker:import' %}">Import CSV</a><a class="btn" href="{% url 'tracker:export_what' 'sales' %}">Export CSV</a></div></div>
+<form class="filters" method="get">
+  <select name="marketplace" data-autosubmit aria-label="Marketplace"><option value="">All marketplaces</option>{% for k, l in marketplaces %}<option value="{{ k }}" {% if marketplace == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="year" data-autosubmit aria-label="Year"><option value="">All years</option>{% for y in years %}<option value="{{ y }}" {% if year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  <noscript><button class="btn">Filter</button></noscript>
+</form>
+<section class="card">{% include "tracker/_sale_rows.html" with sales=page.object_list %}{% if not page.object_list %}<p class="muted">No sales match.</p>{% endif %}</section>
+{% if page.has_other_pages %}{% load shoebae %}<nav class="pager">{% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}">← Newer</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="{% qs page=page.next_page_number %}">Older →</a>{% endif %}</nav>{% endif %}
+{% endblock %}

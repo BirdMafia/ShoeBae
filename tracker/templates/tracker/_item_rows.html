@@ -1,0 +1,28 @@
+{% load shoebae %}
+{% if page.object_list %}
+<ul class="cards">
+{% for i in page.object_list %}
+  <li class="pair">
+    <a href="{% url 'tracker:item' i.pk %}">
+      {% if i.photo %}<img src="{% url 'tracker:item_file' i.pk 'photo' %}" alt="" loading="lazy" width="64" height="64">{% else %}<span class="ph" aria-hidden="true">👟</span>{% endif %}
+      <span class="body">
+        <strong>{{ i.name }}</strong>
+        <span class="muted">{{ i.style_code }}{% if i.colorway %} · {{ i.colorway }}{% endif %}</span>
+        <span><span class="size">{{ i.size_display|default:"no size" }}</span> <span class="tag s-{{ i.status }}">{{ i.get_status_display }}</span>{% if i.needs_cost %} <span class="tag warn">no cost</span>{% endif %}</span>
+      </span>
+      <span class="right">
+        {% if i.status == "sold" %}<strong class="{{ i.sale.profit|pos_neg }}">{{ i.sale.profit|usd }}</strong><small class="muted">profit</small>
+        {% else %}<strong>{{ i.cost_basis|usd }}</strong><small class="muted">{{ i.days_held }}d held</small>{% endif %}
+      </span>
+    </a>
+  </li>
+{% endfor %}
+</ul>
+{% if page.has_other_pages %}<nav class="pager">
+  {% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}">← Newer</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="{% qs page=page.next_page_number %}">Older →</a>{% endif %}
+</nav>{% endif %}
+{% else %}
+<div class="empty"><p>No pairs here.</p><a class="btn primary" href="{% url 'tracker:item_new' %}">Add a pair</a> <a class="btn" href="{% url 'tracker:import' %}">Import a CSV</a></div>
+{% endif %}

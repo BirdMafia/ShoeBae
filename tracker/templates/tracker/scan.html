@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Scan a box{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Scan a box</h1></div>
+<section class="card scanner" data-scanner data-new-url="{% url 'tracker:item_new' %}">
+  <video id="scan-video" playsinline muted hidden></video>
+  <p id="scan-status" class="muted">Point your camera at the barcode on the box label.</p>
+  <button type="button" class="btn primary" id="scan-start">Start camera</button>
+  <p class="muted small" id="scan-unsupported" hidden>This browser can't read barcodes yet (Chrome on Android and desktop can). Type the number instead.</p>
+</section>
+<form method="get" class="form card inline">
+  <label for="code">Barcode or style code</label>
+  <input id="code" name="code" value="{{ code }}" inputmode="numeric" autocomplete="off">
+  <button class="btn">Look up</button>
+</form>
+{% if code %}
+<section class="card">
+  {% if matches %}<h2>You have {{ matches|length }} with this code</h2>
+  <ul class="plain">{% for i in matches %}<li><a href="{% url 'tracker:item' i.pk %}">{{ i }}</a> <span class="tag s-{{ i.status }}">{{ i.get_status_display }}</span></li>{% endfor %}</ul>
+  {% else %}<p>No pairs with <strong>{{ code }}</strong> yet.</p>{% endif %}
+  <a class="btn primary" href="{% url 'tracker:item_new' %}?upc={{ code|urlencode }}">Add a pair with this code</a>
+</section>
+{% endif %}
+{% endblock %}

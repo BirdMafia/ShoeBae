@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Profit tracker for sneaker resellers{% endblock %}
+{% block bodyclass %}landing{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Know what every flip really made.</h1>
+  <p class="lead">ShoeBae tracks the pairs you buy, where they're listed and what they sold for, then works out your real profit after StockX, GOAT, eBay and every other marketplace takes its cut. On your phone, tablet or computer.</p>
+  <div class="actions">
+    {% if DEMO_ENABLED %}<form method="post" action="{% url 'accounts:demo' %}">{% csrf_token %}<button class="btn primary big">Try the demo</button></form>{% endif %}
+    {% if OPEN_SIGNUP %}<a class="btn big" href="{% url 'accounts:signup' %}">Create a free account</a>{% endif %}
+    <a class="btn ghost big" href="{% url 'accounts:login' %}">Sign in</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Where does a $220 pair pay the most?</h2>
+  <p class="muted">Payout after seller fees, at default seller levels. <a href="{% url 'tracker:calculator' %}">Try your own price</a>.</p>
+  <table class="table compact">
+    <thead><tr><th>Marketplace</th><th class="num">Fees</th><th class="num">You get</th></tr></thead>
+    <tbody>{% for r in calc %}<tr><td>{{ r.marketplace|title }}</td><td class="num">{{ r.total|usd }}</td><td class="num"><strong>{{ r.payout|usd }}</strong></td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section class="features">
+  <div class="card"><h3>Every pair, every size</h3><p>Style code, size, condition, box, receipt photo. Scan the box label with your phone to fill it in.</p></div>
+  <div class="card"><h3>Exact fees</h3><p>StockX seller levels, GOAT ratings and cash-out, eBay's $150 sneaker rule, Grailed, Mercari, Poshmark, Depop, Facebook, Whatnot, consignment.</p></div>
+  <div class="card"><h3>Import your payouts</h3><p>Upload sales reports as CSV. Sales are matched to the pairs you already have.</p></div>
+  <div class="card"><h3>Ready for tax time</h3><p>Cost of goods sold, fees, mileage and expenses for the year, plus totals to check against each 1099-K.</p></div>
+  <div class="card"><h3>Works offline</h3><p>Add pairs at a sneaker show with no signal. They sync when you're back online.</p></div>
+  <div class="card"><h3>Private by design</h3><p>Two-factor login, no card numbers stored, photos only visible to you, and you can self-host it for free.</p></div>
+</section>
+{% endblock %}

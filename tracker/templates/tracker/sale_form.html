@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Sell {{ item.name }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{% if sale %}Edit sale{% else %}Record a sale{% endif %}</h1><p class="muted">{{ item }} · cost {{ item.cost_basis|usd }}</p></div></div>
+<div class="grid2">
+  <form method="post" class="form card" id="saleform" hx-get="{% url 'tracker:sale_preview' %}" hx-trigger="input delay:250ms, change" hx-target="#preview" hx-include="#saleform" hx-params="not csrfmiddlewaretoken">
+    {% csrf_token %}
+    <input type="hidden" name="cost_basis" value="{{ item.cost_basis }}">
+    {{ form.as_div }}
+    <div class="actions"><button class="btn primary">Save sale</button><a class="btn ghost" href="{% url 'tracker:item' item.pk %}">Cancel</a></div>
+  </form>
+  <aside class="card" id="preview" hx-get="{% url 'tracker:sale_preview' %}" hx-trigger="load" hx-include="#saleform" hx-params="not csrfmiddlewaretoken"><p class="muted">Fill in the price to see fees and profit.</p></aside>
+</div>
+{% endblock %}

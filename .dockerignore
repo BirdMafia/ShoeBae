@@ -1,0 +1,8 @@
+.git
+legacy
+data
+staticfiles
+tests
+**/__pycache__
+*.sqlite3
+.env

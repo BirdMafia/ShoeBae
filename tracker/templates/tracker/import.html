@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Import CSV{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Import a CSV</h1></div>
+{% if preview %}
+<section class="card">
+  <h2>Check before importing</h2>
+  <p>{{ preview.ok_rows|length }} row{{ preview.ok_rows|length|pluralize }} ready{% if preview.error_rows %}, {{ preview.error_rows|length }} with problems (they'll be skipped){% endif %}.</p>
+  <p class="muted small">Columns used: {% for f, h in preview.mapping.items %}<code>{{ h }}</code> → {{ f }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+  {% if preview.unmatched_headers %}Ignored: {{ preview.unmatched_headers|join:", " }}.{% endif %}</p>
+  <div class="scroll"><table class="table compact">
+    <thead><tr><th>Line</th><th>Pair</th><th>Size</th>{% if preview.kind == "sales" %}<th>Date</th><th>Where</th><th class="num">Price</th><th class="num">Fees</th>{% else %}<th class="num">Cost</th>{% endif %}<th></th></tr></thead>
+    <tbody>{% for r in preview.rows|slice:":200" %}<tr class="{% if r.error %}bad{% endif %}">
+      <td>{{ r.line }}</td><td>{{ r.data.name }} <span class="muted">{{ r.data.style_code }}</span></td><td>{{ r.data.size|default_if_none:r.data.size_label }}</td>
+      {% if preview.kind == "sales" %}<td>{{ r.data.sold_on }}</td><td>{{ r.data.marketplace }}</td><td class="num">{{ r.data.price|usd }}</td><td class="num">{% if r.data.fees is not None %}{{ r.data.fees|usd }}{% else %}calculated{% endif %}</td>
+      {% else %}<td class="num">{{ r.data.purchase_price|usd }}</td>{% endif %}
+      <td>{{ r.error }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <form method="post" class="actions">{% csrf_token %}<input type="hidden" name="confirm" value="1"><button class="btn primary" {% if not preview.ok_rows %}disabled{% endif %}>Import {{ preview.ok_rows|length }} rows</button><a class="btn ghost" href="{% url 'tracker:import' %}">Start over</a></form>
+</section>
+{% else %}
+<div class="grid2">
+<form method="post" enctype="multipart/form-data" class="form card">{% csrf_token %}{{ form.as_div }}<button class="btn primary">Preview</button></form>
+<section class="card"><h2>What works</h2>
+  <ul>
+    <li><strong>Sales reports</strong> from StockX, GOAT, eBay and others: ShoeBae looks for columns like <em>Sale Date, Item, Style, Size, Sale Price, Fees, Payout, Order Number</em>. If the file has the fees or payout, those exact numbers are used.</li>
+    <li>Each sale is matched to a pair you already have with the same style code and size (oldest first). If there isn't one, the pair is added and flagged so you can fill in what you paid.</li>
+    <li>Sales already imported (same order number) are skipped, so re-importing is safe.</li>
+    <li><strong>Inventory</strong> from a spreadsheet: name, style code, size, purchase price and date.</li>
+  </ul>
+  <p>Templates: <a href="{% url 'tracker:import_template' 'inventory' %}">inventory.csv</a> · <a href="{% url 'tracker:import_template' 'sales' %}">sales.csv</a></p>
+</section></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load shoebae %}{% if result %}
+<h2>Fee breakdown</h2>
+<table class="table compact">
+  <tr><td>Sale price</td><td class="num">{{ result.price|usd }}</td></tr>
+  {% for line in result.lines %}<tr><td>{{ line.label }}</td><td class="num">−{{ line.amount|usd }}</td></tr>{% empty %}<tr><td>No marketplace fees</td><td class="num">$0.00</td></tr>{% endfor %}
+  <tr class="sum"><td>Payout</td><td class="num">{{ result.payout|usd }}</td></tr>
+  <tr class="sum"><td>Profit</td><td class="num {{ result.profit|pos_neg }}">{{ result.profit|usd }}</td></tr>
+</table>
+{% if result.override is not None %}<p class="muted small">You entered actual fees of {{ result.override|usd }}; those will be used instead.</p>{% endif %}
+{% else %}<p class="muted">Fill in the price to see fees and profit.</p>{% endif %}

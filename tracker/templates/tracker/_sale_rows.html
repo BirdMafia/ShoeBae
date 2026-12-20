@@ -1,0 +1,13 @@
+{% load shoebae %}{% if sales %}
+<table class="table">
+  <thead><tr><th>Date</th><th>Pair</th><th>Where</th><th class="num">Price</th><th class="num hide-sm">Fees</th><th class="num">Profit</th></tr></thead>
+  <tbody>{% for s in sales %}
+  <tr>
+    <td>{{ s.sold_on|date:"M j" }}</td>
+    <td><a href="{% url 'tracker:item' s.item_id %}">{{ s.item.name }}</a> <span class="muted">{{ s.item.size_display }}</span>{% if s.item.needs_cost %} <span class="tag warn">no cost</span>{% endif %}</td>
+    <td>{{ s.get_marketplace_display }}</td>
+    <td class="num">{{ s.price|usd }}</td>
+    <td class="num hide-sm">{{ s.fees_total|usd }}</td>
+    <td class="num {{ s.profit|pos_neg }}">{{ s.profit|usd }}</td>
+  </tr>{% endfor %}</tbody>
+</table>{% endif %}

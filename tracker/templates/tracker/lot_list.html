@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Lots{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Lots</h1><a class="btn primary" href="{% url 'tracker:lot_new' %}">New lot</a></div>
+<p class="muted">A lot is a bulk buy, like 6 pairs from an estate sale for $420. ShoeBae can split the cost across the pairs.</p>
+{% if lots %}<table class="table"><thead><tr><th>Lot</th><th>Bought</th><th class="num">Pairs</th><th class="num">Cost</th></tr></thead>
+<tbody>{% for lot in lots %}<tr><td><a href="{% url 'tracker:lot' lot.pk %}">{{ lot.name }}</a></td><td>{{ lot.bought_on }}</td><td class="num">{{ lot.items.all|length }}</td><td class="num">{{ lot.total_cost|usd }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<div class="empty"><p>No lots yet.</p></div>{% endif %}
+{% endblock %}

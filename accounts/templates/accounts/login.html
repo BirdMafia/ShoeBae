@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Sign in</h1>
+<form method="post" class="form card">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{{ form.as_div }}<button class="btn primary">Sign in</button></form>
+<p class="muted">{% if OPEN_SIGNUP %}New here? <a href="{% url 'accounts:signup' %}">Create a free account</a>.{% endif %}
+{% if DEMO_ENABLED %}</p><form method="post" action="{% url 'accounts:demo' %}">{% csrf_token %}<button class="linkish">Or try the demo with sample data</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load shoebae %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Expenses</h1><div class="actions"><a class="btn" href="{% url 'tracker:export_what' 'expenses' %}">Export CSV</a></div></div>
+<div class="grid2">
+<form method="post" enctype="multipart/form-data" class="form card">{% csrf_token %}<h2>Add an expense</h2>
+  {{ form.as_div }}
+  <p class="muted small">Mileage uses your rate of ${{ profile.mileage_rate }} per mile (<a href="{% url 'tracker:settings' %}">change</a>).</p>
+  <button class="btn primary">Add</button>
+</form>
+<section class="card">
+  <div class="cardhead"><h2>{{ year }} · {{ total|usd }}</h2>
+  <form method="get"><input type="number" name="year" value="{{ year }}" min="2000" max="2100" aria-label="Year" data-autosubmit></form></div>
+  {% if expenses %}<table class="table compact"><tbody>{% for e in expenses %}<tr>
+    <td>{{ e.spent_on|date:"M j" }}</td><td>{{ e.get_category_display }}{% if e.description %}<br><span class="muted small">{{ e.description }}</span>{% endif %}{% if e.miles %}<br><span class="muted small">{{ e.miles }} mi × ${{ e.mileage_rate }}</span>{% endif %}</td>
+    <td class="num">{{ e.amount|usd }}{% if e.receipt %}<br><a class="small" href="{% url 'tracker:expense_file' e.pk %}" target="_blank" rel="noopener">receipt</a>{% endif %}</td>
+    <td><form method="post" action="{% url 'tracker:expense_delete' e.pk %}" data-confirm="Delete this expense?">{% csrf_token %}<button class="linkish small" aria-label="Delete">✕</button></form></td>
+  </tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No expenses for {{ year }}.</p>{% endif %}
+</section>
+</div>
+{% endblock %}
